@@ -118,11 +118,12 @@ interface Props {
   onRateMessage?: (messageIndex: number, rating: MessageRating | null) => void;
   onDislikeMessage?: (messageIndex: number) => void;
   onAttachmentsChange?: (attachments: Attachment[]) => void;
-  onSelectStarter?: (
-    starter: StarterOption,
+  onSelectButton?: (
+    button: StarterOption,
     propertyKey?: string,
     description?: string,
   ) => void;
+  onSubmitForm?: (values: Record<string, unknown>, title?: string) => void;
   /** Sends a visualizer `SEND_MESSAGE` text; `undefined` while visualizer messages are disabled. */
   onVisualizerSendMessage?: (content: string) => void;
   onStartEdit?: (messageIndex: number) => void;
@@ -220,7 +221,8 @@ const ConversationView: FC<Props> = ({
   onRateMessage,
   onDislikeMessage,
   onAttachmentsChange,
-  onSelectStarter,
+  onSelectButton,
+  onSubmitForm,
   onVisualizerSendMessage,
   onStartEdit,
   onCancelEdit,
@@ -763,10 +765,11 @@ const ConversationView: FC<Props> = ({
                     responseFormat={responseFormat}
                     fallbackCitationGroups={fallbackCitationGroups}
                     editingMessageIndexes={editingMessageIndexes}
-                    onSelectStarter={onSelectStarter}
+                    onSelectButton={onSelectButton}
+                    onSubmitForm={onSubmitForm}
                     /* A read-only conversation is not the viewer's to continue,
-                       so its starter buttons stay visible but inert (#6878). */
-                    isStarterSelectionDisabled={isReadOnly}
+                       so its form buttons stay visible but inert (#6878). */
+                    isButtonSelectionDisabled={isReadOnly}
                     onVisualizerSendMessage={onVisualizerSendMessage}
                     onStartEdit={isReadOnly ? undefined : handleStartEdit}
                     onDeleteMessage={isReadOnly ? undefined : onDeleteMessage}
@@ -796,9 +799,7 @@ const ConversationView: FC<Props> = ({
                     cancelLabel={t(ButtonsI18nKeys.Cancel)}
                     saveLabel={t(ButtonsI18nKeys.SaveAndSubmit)}
                     editMessageAriaLabel={t(ButtonsI18nKeys.EditMessage)}
-                    quickReplyButtonsAriaLabel={t(
-                      ChatI18nKeys.QuickReplyButtons,
-                    )}
+                    formButtonsAriaLabel={t(ChatI18nKeys.FormButtons)}
                     showMoreLabel={t(ButtonsI18nKeys.ShowMore)}
                     showLessLabel={t(ButtonsI18nKeys.ShowLess)}
                     showMoreUserMessageAriaLabel={t(
