@@ -776,6 +776,14 @@ export const ConversationPage: FC<Props> = ({
     navigate(getExitRoute());
   }, [conversationId, getExitRoute, navigate, removeConversationFromList]);
 
+  const handleSetPendingInputContent = useCallback((content: string) => {
+    setPendingInputContent((prev) => ({
+      revision: prev.revision + 1,
+      value: content,
+      isPending: true,
+    }));
+  }, []);
+
   const {
     handleSend,
     handleUploadAttachment,
@@ -783,16 +791,17 @@ export const ConversationPage: FC<Props> = ({
     handleDeleteMessage,
     handleConfirmDelete,
     handleRateMessage,
-    handleButtonSelect,
-    handleConfirmStarter,
+    handleFormButtonSelect,
+    handleConfirmFormButton,
+    submitForm,
     handleStartEdit,
     handleCancelEdit,
     handleEditMessage,
     editingMessageIndexes,
     pendingDeleteIndex,
     setPendingDeleteIndex,
-    pendingStarterContext,
-    setPendingStarterContext,
+    pendingFormButtonContext,
+    setPendingFormButtonContext,
   } = useConversationHandlers({
     conversation,
     conversationId,
@@ -807,6 +816,8 @@ export const ConversationPage: FC<Props> = ({
     onConversationDeleted: handleConversationDeleted,
     showNetworkError: handleNetworkUploadError,
     toolConfigurationValue,
+    formSubmittedFallbackText: t(ChatI18nKeys.FormSubmittedFallback),
+    onPopulateInput: handleSetPendingInputContent,
   });
 
   useEffect(() => {
@@ -843,14 +854,6 @@ export const ConversationPage: FC<Props> = ({
     isReadOnly,
     handleSend,
   });
-
-  const handleSetPendingInputContent = useCallback((content: string) => {
-    setPendingInputContent((prev) => ({
-      revision: prev.revision + 1,
-      value: content,
-      isPending: true,
-    }));
-  }, []);
 
   useActiveConversationBridge({
     conversation,
@@ -1034,7 +1037,8 @@ export const ConversationPage: FC<Props> = ({
           onRetryConversationReload={retryConversationReload}
           canStopAssistant={canStopStreaming}
           placeholder={t(ChatI18nKeys.Placeholder)}
-          onSelectStarter={handleButtonSelect}
+          onSelectButton={handleFormButtonSelect}
+          onSubmitForm={submitForm}
           onVisualizerSendMessage={handleVisualizerSendMessage}
           stoppedGeneratingText={t(ChatI18nKeys.StoppedGenerating)}
           isReadOnly={isReadOnly}
@@ -1084,16 +1088,16 @@ export const ConversationPage: FC<Props> = ({
       />
 
       <ConfirmationPopup
-        open={pendingStarterContext != null}
+        open={pendingFormButtonContext != null}
         header={t(ChatI18nKeys.StarterConfirmTitle)}
         description={
-          pendingStarterContext?.starter['dial:widgetOptions']
+          pendingFormButtonContext?.button['dial:widgetOptions']
             .confirmationMessage ?? ''
         }
         confirmLabel={t(ButtonsI18nKeys.Confirm)}
         cancelLabel={t(ButtonsI18nKeys.Cancel)}
-        onConfirm={handleConfirmStarter}
-        onClose={() => setPendingStarterContext(null)}
+        onConfirm={handleConfirmFormButton}
+        onClose={() => setPendingFormButtonContext(null)}
       />
     </>
   );
